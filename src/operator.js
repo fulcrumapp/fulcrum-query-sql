@@ -531,96 +531,88 @@ export function isDateOperator(operator) {
   return DATE_OPERATORS.find(o => o.name === operator);
 }
 
-export function availableOperatorsForColumn(column) {
-  const operators = [];
+const MEDIA_ELEMENT_FLAGS = [
+  'isPhotoElement',
+  'isVideoElement',
+  'isAudioElement',
+  'isSignatureElement',
+  'isAttachmentElement',
+  'isSketchElement',
+];
 
-  if (column == null) {
-    return operators;
+const ARRAY_ELEMENT_FLAGS = [
+  'isDynamicElement',
+  'isClassificationElement',
+  'isRecordLinkElement',
+];
+
+const hasAnyElementFlag = (element, flags) => flags.some((flag) => Boolean(element[flag]));
+
+const isNumericElement = (element) => (
+  Boolean(element.isTextElement && element.isNumeric)
+  || Boolean(element.isCalculatedElement && (element.display?.isNumber || element.display?.isCurrency))
+);
+
+const isDateElement = (element) => (
+  Boolean(element.isDateElement)
+  || Boolean(element.isCalculatedElement && element.display?.isDate)
+);
+
+const isArrayElement = (element) => (
+  hasAnyElementFlag(element, ARRAY_ELEMENT_FLAGS)
+  || Boolean(element.isChoiceElement && element.multiple)
+);
+
+const isMediaElement = (element) => hasAnyElementFlag(element, MEDIA_ELEMENT_FLAGS);
+
+const ELEMENT_OPERATOR_RULES = [
+  { matches: isNumericElement, operators: NUMERIC_OPERATORS },
+  { matches: (element) => Boolean(element.isCheckboxElement), operators: BOOLEAN_OPERATORS },
+  { matches: isDateElement, operators: DATE_OPERATORS },
+  { matches: isArrayElement, operators: ARRAY_OPERATORS },
+  { matches: isMediaElement, operators: MEDIA_OPERATORS },
+];
+
+function operatorsForElement(element) {
+  const matchedRule = ELEMENT_OPERATOR_RULES.find((rule) => rule.matches(element));
+
+  return matchedRule ? matchedRule.operators : TEXTUAL_OPERATORS;
+}
+
+function operatorsForSQLColumn(column) {
+  if (column.isNumber) {
+    return NUMERIC_OPERATORS;
   }
 
-  if (SYSTEM_COLUMNS[column.id]) {
+  if (column.isArray) {
+    return ARRAY_OPERATORS;
+  }
+
+  if (column.isDate) {
+    return DATE_OPERATORS;
+  }
+
+  return TEXTUAL_OPERATORS;
+}
+
+export function availableOperatorsForColumn(column) {
+  if (column == null) {
+    return [];
+  }
+
+  if (Object.hasOwn(SYSTEM_COLUMNS, column.id)) {
     return SYSTEM_COLUMNS[column.id];
   }
 
-  const element = column && column.element;
-
-  if (element) {
-    if (element.isTextElement) {
-      if (element.isNumeric) {
-        operators.push.apply(operators, NUMERIC_OPERATORS);
-      } else {
-        operators.push.apply(operators, TEXTUAL_OPERATORS);
-      }
-    }
-
-    if (element.isCheckboxElement) {
-      operators.push.apply(operators, BOOLEAN_OPERATORS);
-    }
-
-    if (element.isDynamicElement) {
-      operators.push.apply(operators, ARRAY_OPERATORS);
-    }
-
-    if (element.isCalculatedElement) {
-      if (element.display.isNumber || element.display.isCurrency) {
-        operators.push.apply(operators, NUMERIC_OPERATORS);
-      } else if (element.display.isDate) {
-        operators.push.apply(operators, DATE_OPERATORS);
-      } else {
-        operators.push.apply(operators, TEXTUAL_OPERATORS);
-      }
-    }
-
-    if (element.isDateElement) {
-      operators.push.apply(operators, DATE_OPERATORS);
-    }
-
-    if (element.isChoiceElement) {
-      if (element.multiple) {
-        operators.push.apply(operators, ARRAY_OPERATORS);
-      } else {
-        operators.push.apply(operators, TEXTUAL_OPERATORS);
-      }
-    }
-
-    if (element.isYesNoElement) {
-      operators.push.apply(operators, TEXTUAL_OPERATORS);
-    }
-
-    if (element.isClassificationElement || element.isRecordLinkElement) {
-      operators.push.apply(operators, ARRAY_OPERATORS);
-    }
-
-    if (element.isStatusElement) {
-      operators.push.apply(operators, TEXTUAL_OPERATORS);
-    }
-
-    if (element.isPhotoElement ||
-          element.isVideoElement ||
-          element.isAudioElement ||
-          element.isSignatureElement ||
-          element.isAttachmentElement ||
-          element.isSketchElement) {
-      operators.push.apply(operators, MEDIA_OPERATORS);
-    }
-  } else if (column.isSQL) {
-    // custom types
-    if (column.isNumber) {
-      operators.push.apply(operators, NUMERIC_OPERATORS);
-    } else if (column.isArray) {
-      operators.push.apply(operators, ARRAY_OPERATORS);
-    } else if (column.isDate) {
-      operators.push.apply(operators, DATE_OPERATORS);
-    } else {
-      operators.push.apply(operators, TEXTUAL_OPERATORS);
-    }
+  if (column.element) {
+    return [...operatorsForElement(column.element)];
   }
 
-  if (operators.length === 0) {
-    operators.push.apply(operators, TEXTUAL_OPERATORS);
+  if (column.isSQL) {
+    return [...operatorsForSQLColumn(column)];
   }
 
-  return operators;
+  return [...TEXTUAL_OPERATORS];
 }
 
 export function calculateDateRange(column, operator, value, now) {
