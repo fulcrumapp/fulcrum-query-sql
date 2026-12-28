@@ -39,7 +39,7 @@
     "@eslint/js": "^10.0.1",
     "@fulcrumapp/fulcrum-core": "^1.6.15",
     "eslint": "^10.17.0",
-    "globals": "^17.15.0",
+    "globals": "^17.15.1",
     "jest": "^30.5.2",
     "tsdown": "^0.23.10",
     "typescript": "^7.0.2",
