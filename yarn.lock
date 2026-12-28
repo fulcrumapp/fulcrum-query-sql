@@ -408,10 +408,10 @@
     "@eslint/core" "^1.2.1"
     levn "^0.4.1"
 
-"@fulcrumapp/fulcrum-core@^1.6.15":
-  version "1.6.15"
-  resolved "https://registry.yarnpkg.com/@fulcrumapp/fulcrum-core/-/fulcrum-core-1.6.15.tgz#c4aa959b64db8f94ba25b4d65442f86b1f906e2b"
-  integrity sha512-CSaDB4YkVsk/F2a+wvY2Jt/MtIPiSIFSYTQowIOydhGJcax7A8E9Zs3rx8EcVcvbOrZom6+9AysyNJ9fUyPS4w==
+"@fulcrumapp/fulcrum-core@^1.6.16":
+  version "1.6.16"
+  resolved "https://registry.yarnpkg.com/@fulcrumapp/fulcrum-core/-/fulcrum-core-1.6.16.tgz#c0dcec47ca37fbcb5a3146200786ee0f60234613"
+  integrity sha512-AF0kygpEJHSeJsvjvHKSdDIYSZwSc+cDX54D1dV/68aErn9lFECDPzYk94OHqRWwCrmfRJENVuoIP+32St2uIg==
   dependencies:
     async "^3.2.4"
     lodash "^4.18.1"
